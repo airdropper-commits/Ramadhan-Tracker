@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ramadhan Planner V2 - MyAI_bot</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { --bg:#fdf8f5; --card:#fff; --pri:#6d3b2e; --pri-l:#e8cfc8; --red:#dc2626; --txt:#3b231d; --mut:#8c6d65; --brd:#ead7d1; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+    body { background:var(--bg); color:var(--txt); padding:12px; padding-bottom:45px; }
+    .top-banner { text-align:center; margin-bottom:12px; }
+    .dome { width:54px; height:54px; margin:0 auto 5px; background:var(--pri-l); border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid var(--pri); font-size:1.6rem; }
+    .title { font-size:1.1rem; font-weight:800; color:var(--pri); }
+    .sub { font-size:0.72rem; color:var(--mut); }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+    .box { background:var(--card); border:1.5px solid var(--brd); border-radius:12px; overflow:hidden; }
+    .b-head { background:var(--pri-l); color:var(--pri); font-size:0.7rem; font-weight:700; text-align:center; padding:5px; text-transform:uppercase; }
+    .b-body { padding:10px 8px; text-align:center; }
+    .clock { font-size:1.2rem; font-weight:800; color:var(--pri); }
+    .date { font-size:0.85rem; font-weight:700; margin-bottom:4px; }
+    .anim { font-size:2.1rem; display:inline-block; animation:flt 2.2s ease-in-out infinite; }
+    @keyframes flt { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+    select { width:100%; border:1px solid var(--brd); background:var(--bg); color:var(--pri); font-size:0.72rem; font-weight:700; padding:3px; border-radius:6px; margin-bottom:4px; }
+    .k-card { background:var(--card); border:1.5px solid var(--brd); border-radius:12px; margin-bottom:12px; overflow:hidden; }
+    .k-head { background:var(--pri); color:#fff; font-size:0.78rem; font-weight:700; text-align:center; padding:6px; }
+    .k-body { display:flex; align-items:center; justify-content:space-around; padding:10px; gap:6px; }
+    .juz-btn { background:var(--pri); color:#fff; border:none; width:30px; height:30px; border-radius:8px; font-weight:800; font-size:1rem; }
+    .alert { border-radius:12px; padding:10px 12px; margin-bottom:12px; border:1.5px solid; font-size:0.78rem; line-height:1.4; }
+    .alert.warn { background:#fef2f2; border-color:#fca5a5; color:#991b1b; }
+    .alert.mid { background:#fffbeb; border-color:#fcd34d; color:#92400e; }
+    .alert.good { background:#f0fdf4; border-color:#86efac; color:#166534; }
+    .stat-card, .sheet-box, .wave-box { background:var(--card); border:1.5px solid var(--brd); border-radius:12px; padding:10px; margin-bottom:12px; }
+    .tabs { display:flex; gap:6px; margin-bottom:8px; }
+    .tab { flex:1; background:var(--bg); border:1px solid var(--brd); color:var(--mut); padding:6px; border-radius:8px; font-size:0.74rem; font-weight:700; }
+    .tab.active { background:var(--pri); color:#fff; }
+    .s-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center; }
+    .s-mini { background:var(--bg); padding:8px 4px; border-radius:8px; border:1px solid var(--brd); }
+    .s-num { font-size:0.95rem; font-weight:800; color:var(--pri); }
+    .s-lbl { font-size:0.64rem; color:var(--mut); }
+    .scroll { overflow-x:auto; border:1px solid var(--brd); border-radius:8px; }
+    table { border-collapse:collapse; width:max-content; font-size:0.72rem; }
+    th, td { border:1px solid var(--brd); text-align:center; padding:5px 4px; }
+    .st-col { position:sticky; left:0; background:#fff; z-index:2; text-align:left; padding:5px 8px; font-weight:600; min-width:122px; border-right:2px solid var(--pri); }
+    .st-hd { position:sticky; left:0; background:var(--pri); color:#fff; z-index:3; min-width:122px; }
+    .d-th { background:var(--pri); color:#fff; min-width:34px; }
+    .d-sub { background:var(--pri-l); color:var(--pri); font-size:0.66rem; }
+    .bat { width:18px; height:26px; border:1.5px solid var(--pri); border-radius:4px; margin:0 auto; position:relative; display:flex; flex-direction:column-reverse; overflow:hidden; background:#fff; }
+    .bat::before { content:''; position:absolute; top:-4px; left:4px; width:7px; height:3px; background:var(--pri); }
+    .chk { width:18px; height:18px; border:1.5px solid var(--pri); border-radius:4px; display:inline-flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:800; color:transparent; }
+    .chk.on { background:var(--pri); color:#fff; }
+    .pct-r td { background:var(--pri-l); font-weight:800; color:var(--pri); }
+    .bar-bg { width:60px; height:7px; background:#e5d0ca; border-radius:99px; overflow:hidden; margin:0 auto; }
+    .bar-fl { height:100%; background:var(--pri); }
+    .btn-ai { width:100%; background:var(--pri); color:#fff; border:none; padding:13px; border-radius:12px; font-weight:700; font-size:0.86rem; }
+  </style>
+</head>
+<body>
+  <div class="top-banner">
+    <div class="dome">🕌</div>
+    <div class="title">Ramadhan Planner & Tracker</div>
+    <div class="sub">Eksklusif MyAI_bot • My Store</div>
+  </div>
+  <div class="grid2">
+    <div class="box">
+      <div class="b-head">Tanggal & Waktu</div>
+      <div class="b-body">
+        <div class="date" id="liveDate">--/--/----</div>
+        <div style="font-size:0.65rem;color:var(--mut);">Jam Real-Time</div>
+        <div class="clock" id="liveClock">00:00:00</div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="b-head">Progres & Animasi</div>
+      <div class="b-body">
+        <select id="habitSel" onchange="renderAll()"></select>
+        <div class="anim" id="animIcon">🤲</div>
+        <div style="font-size:1.05rem;font-weight:800;color:var(--pri);" id="animPct">0%</div>
+      </div>
+    </div>
+  </div>
+  <div class="k-card">
+    <div class="k-head">📖 Progress Khatam Al-Qur'an (30 Juz)</div>
+    <div class="k-body">
+      <div style="text-align:center;flex:1;">
+        <div style="font-size:2.6rem;" id="kFace">😢</div>
+        <div style="font-size:0.68rem;font-weight:700;color:var(--mut);" id="kMood">Yuk mulai baca!</div>
+      </div>
+      <div style="position:relative;width:90px;height:90px;display:flex;align-items:center;justify-content:center;">
+        <svg width="90" height="90" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="38" fill="none" stroke="#ead7d1" stroke-width="14"/>
+          <circle id="dArc" cx="50" cy="50" r="38" fill="none" stroke="#6d3b2e" stroke-width="14" stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+        </svg>
+        <div style="position:absolute;text-align:center;font-weight:800;color:var(--pri);font-size:0.85rem;">
+          <div id="kPct">0%</div><div style="font-size:0.58rem;color:var(--mut);" id="kJuz">0/30 Juz</div>
+        </div>
+      </div>
+      <div style="text-align:center;flex:1;">
+        <div style="font-size:0.7rem;font-weight:700;color:var(--pri);margin-bottom:5px;">Update Juz</div>
+        <button class="juz-btn" onclick="chgJuz(-1)">−</button>
+        <button class="juz-btn" onclick="chgJuz(1)">+</button>
+      </div>
+    </div>
+  </div>
+  <div class="alert warn" id="aiBox">
+    <div style="font-weight:800;margin-bottom:2px;" id="aiTitle">🤖 Pengingat MyAI_bot</div>
+    <div id="aiMsg">Memuat evaluasi ibadah...</div>
+  </div>
+  <div class="stat-card">
+    <div class="tabs">
+      <button class="tab active" id="t-daily" onclick="setTab('daily')">Harian</button>
+      <button class="tab" id="t-weekly" onclick="setTab('weekly')">Mingguan</button>
+      <button class="tab" id="t-monthly" onclick="setTab('monthly')">1 Bulan Full</button>
+    </div>
+    <div class="s-grid" id="sGrid"></div>
+  </div>
+  <div class="sheet-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.72rem;color:var(--mut);">
+      <span><strong>⚡ Your Faith's Power</strong> (Geser 👉)</span>
+      <select id="daySel" onchange="chgDay(this.value)" style="width:auto;margin:0;"></select>
+    </div>
+    <div class="scroll"><table id="pTable"></table></div>
+  </div>
+  <div class="wave-box">
+    <div style="font-size:0.76rem;font-weight:800;color:var(--pri);margin-bottom:6px;text-align:center;">📈 Grafik Gelombang Konsistensi (30 Hari)</div>
+    <svg id="wSvg" viewBox="0 0 340 120" style="width:100%;height:auto;display:block;"></svg>
+  </div>
+  <button class="btn-ai" onclick="sendBot()">✨ Kirim Laporan & Minta Evaluasi ke MyAI_bot</button>
+
+  <script>
+    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    if (tg) { tg.expand(); tg.ready(); }
+    const HABITS = [
+      {id:"sahur",n:"Sahur",w:false,i:"🍽️"}, {id:"puasa",n:"Puasa",w:true,i:"🌙"},
+      {id:"subuh",n:"Shalat Shubuh",w:true,i:"🌅"}, {id:"mpagi",n:"Dzikir Al-Ma'tsurat",w:false,i:"📿"},
+      {id:"dhuha",n:"Shalat Dhuha",w:false,i:"☀️"}, {id:"kajian",n:"Kajian off/online",w:false,i:"💻"},
+      {id:"dzuhur",n:"Shalat Dzuhur",w:true,i:"🕌"}, {id:"tilawah",n:"Tilawah",w:false,i:"📖"},
+      {id:"ashar",n:"Shalat Ashar",w:true,i:"🌤️"}, {id:"msore",n:"Al-Ma'tsurat",w:false,i:"🤲"},
+      {id:"maghrib",n:"Shalat Maghrib",w:true,i:"🌇"}, {id:"isya",n:"Shalat Isya",w:true,i:"🌃"},
+      {id:"tarawih",n:"Tarawih",w:false,i:"🧎"}, {id:"sedekah",n:"Sedekah",w:false,i:"💝"}
+    ];
+    const DAYS = ["Sab","Min","Sen","Sel","Rab","Kam","Jum"];
+    let st = {c:{}, j:0, d:1}, tab = "daily";
+
+    function tick() {
+      const n = new Date();
+      document.getElementById("liveDate").innerText = String(n.getDate()).padStart(2,'0')+"/"+String(n.getMonth()+1).padStart(2,'0')+"/"+n.getFullYear();
+      document.getElementById("liveClock").innerText = n.toTimeString().split(' ')[0];
+    }
+    setInterval(tick, 1000); tick();
+
+    function save() {
+      const r = JSON.stringify(st);
+      localStorage.setItem("myai_ram_v2", r);
+      if (tg && tg.CloudStorage) try { tg.CloudStorage.setItem("myai_ram_v2", r); } catch(e){}
+    }
+    function load(cb) {
+      const l = localStorage.getItem("myai_ram_v2");
+      if (l) try { st = JSON.parse(l); } catch(e){}
+      if (tg && tg.CloudStorage) {
+        try { tg.CloudStorage.getItem("myai_ram_v2", (e,v)=>{ if(!e&&v) try{st=JSON.parse(v);}catch(x){} cb(); }); return; } catch(e){}
+      }
+      cb();
+    }
+    function init() {
+      const hs = document.getElementById("habitSel");
+      HABITS.forEach(h => { const o = document.createElement("option"); o.value=h.id; o.innerText=h.n; hs.appendChild(o); });
+      hs.value = "tarawih";
+      const ds = document.getElementById("daySel");
+      for(let i=1;i<=30;i++){ const o = document.createElement("option"); o.value=i; o.innerText="Hari ke-"+i; ds.appendChild(o); }
+    }
+    function tog(d, id) {
+      if(!st.c[d]) st.c[d] = {};
+      st.c[d][id] = !st.c[d][id];
+      save(); renderAll();
+    }
+    function chgJuz(v) { st.j = Math.min(30, Math.max(0, (st.j||0)+v)); save(); renderAll(); }
+    function chgDay(v) { st.d = parseInt(v)||1; save(); renderAll(); }
+    function setTab(t) {
+      tab = t;
+      ["daily","weekly","monthly"].forEach(x => document.getElementById("t-"+x).classList.toggle("active", x===t));
+      renderStats();
+    }
+    function dayPct(d) {
+      const o = st.c[d]||{}; let cnt=0;
+      HABITS.forEach(h => { if(o[h.id]) cnt++; });
+      return Math.round((cnt/HABITS.length)*100);
+    }
+    function renderAll() {
+      document.getElementById("daySel").value = st.d||1;
+      const sid = document.getElementById("habitSel").value;
+      const sh = HABITS.find(h=>h.id===sid)||HABITS[0];
+      let hd=0; for(let d=1;d<=30;d++) if(st.c[d]&&st.c[d][sid]) hd++;
+      document.getElementById("animIcon").innerText = sh.i;
+      document.getElementById("animPct").innerText = Math.round((hd/30)*100)+"%";
+
+      const jz = st.j||0, kp = Math.round((jz/30)*100);
+      document.getElementById("dArc").style.strokeDashoffset = 238.76 - (kp/100)*238.76;
+      document.getElementById("kPct").innerText = kp+"%";
+      document.getElementById("kJuz").innerText = jz+"/30 Juz";
+      const f = document.getElementById("kFace"), m = document.getElementById("kMood");
+      if(kp===0){f.innerText="😢";m.innerText="Yuk mulai baca!";}
+      else if(kp<30){f.innerText="🙁";m.innerText="Terus tambah juz-nya!";}
+      else if(kp<70){f.innerText="🙂";m.innerText="MasyaAllah, semangat!";}
+      else if(kp<100){f.innerText="😄";m.innerText="Sebentar lagi khatam!";}
+      else{f.innerText="🥳";m.innerText="Alhamdulillah Khatam!";}
+
+      let htm = "<thead><tr><th class='st-hd'>Faith's Power ⚡</th>";
+      for(let d=1;d<=30;d++){
+        const p = dayPct(d), col = p>=80?"#16a34a":(p>=40?"#f59e0b":"#ef4444");
+        htm += `<th><div class="bat"><div style="width:100%;height:${p}%;background:${col};"></div></div></th>`;
+      }
+      htm += "<th style='background:#faf3f0;'>Progres</th></tr><tr><th class='st-hd'>Ibadah (*Wajib)</th>";
+      for(let d=1;d<=30;d++) htm += `<th class="d-th">${DAYS[(d-1)%7]}<div class="d-sub">${d}</div></th>`;
+      htm += "<th class='d-th'>30 Hr</th></tr></thead><tbody>";
+
+      HABITS.forEach(h => {
+        let rc = 0;
+        htm += `<tr><td class="st-col">${h.n}${h.w?" <span style='color:var(--red)'>*</span>":""}</td>`;
+        for(let d=1;d<=30;d++){
+          const on = !!(st.c[d]&&st.c[d][h.id]); if(on) rc++;
+          htm += `<td><span class="chk ${on?'on':''}" onclick="tog(${d},'${h.id}')">✓</span></td>`;
+        }
+        const rp = Math.round((rc/30)*100);
+        htm += `<td style="background:#faf3f0;"><div class="bar-bg"><div class="bar-fl" style="width:${rp}%"></div></div><div style="font-size:0.6rem;font-weight:700;">${rp}%</div></td></tr>`;
+      });
+
+      htm += "<tr class='pct-r'><td class='st-col' style='background:var(--pri-l);'>Percentage</td>";
+      const pcts = [];
+      for(let d=1;d<=30;d++){ const p=dayPct(d); pcts.push(p); htm += `<td>${p}%</td>`; }
+      htm += `<td>${Math.round(pcts.reduce((a,b)=>a+b,0)/30)}%</td></tr></tbody>`;
+      document.getElementById("pTable").innerHTML = htm;
+
+      renderWave(pcts); renderStats(); renderAI();
+    }
+    function renderWave(pcts) {
+      const svg = document.getElementById("wSvg"), w=310, h=90, pL=25, pT=10;
+      let g = "";
+      [100,75,50,25,0].forEach(v => {
+        const y = pT + h - (v/100)*h;
+        g += `<line x1="${pL}" y1="${y}" x2="${pL+w}" y2="${y}" stroke="#ead7d1" stroke-width="0.8"/><text x="2" y="${y+3}" font-size="7" fill="#8c6d65">${v}%</text>`;
+      });
+      const pts = pcts.map((p,i)=>[pL+(i/29)*w, pT+h-(p/100)*h]);
+      let dp = `M ${pts[0][0]} ${pts[0][1]}`;
+      for(let i=0;i<pts.length-1;i++){
+        const xc=(pts[i][0]+pts[i+1][0])/2, yc=(pts[i][1]+pts[i+1][1])/2;
+        dp += ` Q ${pts[i][0]} ${pts[i][1]}, ${xc} ${yc}`;
+      }
+      const lst = pts[pts.length-1]; dp += ` T ${lst[0]} ${lst[1]}`;
+      svg.innerHTML = `${g}<path d="${dp} L ${lst[0]} ${pT+h} L ${pts[0][0]} ${pT+h} Z" fill="rgba(109,59,46,0.25)"/><path d="${dp}" fill="none" stroke="#6d3b2e" stroke-width="2"/>`;
+    }
+    function renderStats() {
+      const g = document.getElementById("sGrid"), ad = st.d||1;
+      if(tab==="daily"){
+        const o = st.c[ad]||{}, wd = HABITS.filter(h=>h.w&&o[h.id]).length, sd = HABITS.filter(h=>!h.w&&o[h.id]).length;
+        g.innerHTML = `<div class="s-mini"><div class="s-num">${dayPct(ad)}%</div><div class="s-lbl">Hari ke-${ad}</div></div><div class="s-mini"><div class="s-num">${wd}/6</div><div class="s-lbl">Ibadah Wajib</div></div><div class="s-mini"><div class="s-num">${sd}/8</div><div class="s-lbl">Amalan Sunnah</div></div>`;
+      } else if(tab==="weekly"){
+        const wk = Math.ceil(ad/7), sD=(wk-1)*7+1, eD=Math.min(30,wk*7);
+        let sum=0, cnt=0, wt=0;
+        for(let d=sD;d<=eD;d++){ sum+=dayPct(d); cnt++; const o=st.c[d]||{}; wt+=HABITS.filter(h=>h.w&&o[h.id]).length; }
+        g.innerHTML = `<div class="s-mini"><div class="s-num">Pekan ${wk}</div><div class="s-lbl">Hari ${sD}-${eD}</div></div><div class="s-mini"><div class="s-num">${Math.round(sum/cnt)}%</div><div class="s-lbl">Rata-rata</div></div><div class="s-mini"><div class="s-num">${wt}/${cnt*6}</div><div class="s-lbl">Wajib Terjaga</div></div>`;
+      } else {
+        let sum=0, full=0, tot=0;
+        for(let d=1;d<=30;d++){ const p=dayPct(d); sum+=p; if(p===100) full++; const o=st.c[d]||{}; tot+=HABITS.filter(h=>o[h.id]).length; }
+        g.innerHTML = `<div class="s-mini"><div class="s-num">${Math.round(sum/30)}%</div><div class="s-lbl">Rata-rata 30 Hr</div></div><div class="s-mini"><div class="s-num">${full} Hr</div><div class="s-lbl">Penuh 100%</div></div><div class="s-mini"><div class="s-num">${tot}/420</div><div class="s-lbl">Total Amalan</div></div>`;
+      }
+    }
+    function renderAI() {
+      const ad = st.d||1, p = dayPct(ad), o = st.c[ad]||{}, mw = HABITS.filter(h=>h.w&&!o[h.id]).map(h=>h.n);
+      const b = document.getElementById("aiBox"), t = document.getElementById("aiTitle"), m = document.getElementById("aiMsg");
+      if(mw.length>0){ b.className="alert warn"; t.innerText=`⚠️ Peringatan Ibadah Wajib (Hari ke-${ad})`; m.innerText=`Skor baru ${p}%. Ibadah wajib belum dicentang: ${mw.join(", ")}. Yuk segera lengkapi!`; }
+      else if(p<70){ b.className="alert mid"; t.innerText=`💡 Pengingat MyAI_bot (Hari ke-${ad})`; m.innerText=`Ibadah wajib terjaga, tapi skor masih ${p}% (di bawah rata-rata 70%). Tambah Dhuha, Tilawah, atau Sedekah!`; }
+      else{ b.className="alert good"; t.innerText=`🌟 Evaluasi Positif (Hari ke-${ad})`; m.innerText=`MasyaAllah! Skor hari ke-${ad} mencapai ${p}% dan semua ibadah wajib lengkap!`; }
+    }
+    function sendBot() {
+      const ad = st.d||1, o = st.c[ad]||{}, mw = HABITS.filter(h=>h.w&&!o[h.id]).map(h=>h.n);
+      const pay = { action:"ramadhan_eval", day:ad, pct:dayPct(ad), juz:st.j||0, missed_wajib:mw };
+      if(tg){ tg.sendData(JSON.stringify(pay)); tg.close(); }
+      else alert("Data evaluasi siap dikirim ke MyAI_bot:\n"+JSON.stringify(pay));
+    }
+    init(); load(renderAll);
+  </script>
+</body>
+</html>
