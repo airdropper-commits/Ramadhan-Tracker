@@ -272,12 +272,17 @@
       else if(p<70){ b.className="alert mid"; t.innerText=`💡 Pengingat MyAI_bot (Hari ke-${ad})`; m.innerText=`Ibadah wajib terjaga, tapi skor masih ${p}% (di bawah rata-rata 70%). Tambah Dhuha, Tilawah, atau Sedekah!`; }
       else{ b.className="alert good"; t.innerText=`🌟 Evaluasi Positif (Hari ke-${ad})`; m.innerText=`MasyaAllah! Skor hari ke-${ad} mencapai ${p}% dan semua ibadah wajib lengkap!`; }
     }
-    function sendBot() {
-      const ad = st.d||1, o = st.c[ad]||{}, mw = HABITS.filter(h=>h.w&&!o[h.id]).map(h=>h.n);
-      const pay = { action:"ramadhan_eval", day:ad, pct:dayPct(ad), juz:st.j||0, missed_wajib:mw };
-      if(tg){ tg.sendData(JSON.stringify(pay)); tg.close(); }
-      else alert("Data evaluasi siap dikirim ke MyAI_bot:\n"+JSON.stringify(pay));
-    }
+function sendBot() {
+  const ad = st.d || 1, o = st.c[ad] || {};
+  const doneList = HABITS.filter(h => o[h.id]).map(h => h.n);
+  const mw = HABITS.filter(h => h.w && !o[h.id]).map(h => h.n);
+  if (mw.length > 0) doneList.push(`⚠️ Wajib terlewat: ${mw.join(", ")}`);
+  doneList.push(`📖 Khatam: ${st.j || 0}/30 Juz`);
+
+  const pay = { action: "ramadhan_ai", day: ad, checked: doneList, pct: dayPct(ad) };
+  if (tg) { tg.sendData(JSON.stringify(pay)); tg.close(); }
+  else alert("Data siap dikirim:\n" + JSON.stringify(pay));
+}
     init(); load(renderAll);
   </script>
 </body>
