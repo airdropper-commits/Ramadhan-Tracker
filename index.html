@@ -3,287 +3,755 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ramadhan Planner V2 - MyAI_bot</title>
+  <title>Ramadhan Tracker V2 • MyAI_bot</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root { --bg:#fdf8f5; --card:#fff; --pri:#6d3b2e; --pri-l:#e8cfc8; --red:#dc2626; --txt:#3b231d; --mut:#8c6d65; --brd:#ead7d1; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
-    body { background:var(--bg); color:var(--txt); padding:12px; padding-bottom:45px; }
-    .top-banner { text-align:center; margin-bottom:12px; }
-    .dome { width:54px; height:54px; margin:0 auto 5px; background:var(--pri-l); border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid var(--pri); font-size:1.6rem; }
-    .title { font-size:1.1rem; font-weight:800; color:var(--pri); }
-    .sub { font-size:0.72rem; color:var(--mut); }
-    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
-    .box { background:var(--card); border:1.5px solid var(--brd); border-radius:12px; overflow:hidden; }
-    .b-head { background:var(--pri-l); color:var(--pri); font-size:0.7rem; font-weight:700; text-align:center; padding:5px; text-transform:uppercase; }
-    .b-body { padding:10px 8px; text-align:center; }
-    .clock { font-size:1.2rem; font-weight:800; color:var(--pri); }
-    .date { font-size:0.85rem; font-weight:700; margin-bottom:4px; }
-    .anim { font-size:2.1rem; display:inline-block; animation:flt 2.2s ease-in-out infinite; }
-    @keyframes flt { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
-    select { width:100%; border:1px solid var(--brd); background:var(--bg); color:var(--pri); font-size:0.72rem; font-weight:700; padding:3px; border-radius:6px; margin-bottom:4px; }
-    .k-card { background:var(--card); border:1.5px solid var(--brd); border-radius:12px; margin-bottom:12px; overflow:hidden; }
-    .k-head { background:var(--pri); color:#fff; font-size:0.78rem; font-weight:700; text-align:center; padding:6px; }
-    .k-body { display:flex; align-items:center; justify-content:space-around; padding:10px; gap:6px; }
-    .juz-btn { background:var(--pri); color:#fff; border:none; width:30px; height:30px; border-radius:8px; font-weight:800; font-size:1rem; }
-    .alert { border-radius:12px; padding:10px 12px; margin-bottom:12px; border:1.5px solid; font-size:0.78rem; line-height:1.4; }
-    .alert.warn { background:#fef2f2; border-color:#fca5a5; color:#991b1b; }
-    .alert.mid { background:#fffbeb; border-color:#fcd34d; color:#92400e; }
-    .alert.good { background:#f0fdf4; border-color:#86efac; color:#166534; }
-    .stat-card, .sheet-box, .wave-box { background:var(--card); border:1.5px solid var(--brd); border-radius:12px; padding:10px; margin-bottom:12px; }
-    .tabs { display:flex; gap:6px; margin-bottom:8px; }
-    .tab { flex:1; background:var(--bg); border:1px solid var(--brd); color:var(--mut); padding:6px; border-radius:8px; font-size:0.74rem; font-weight:700; }
-    .tab.active { background:var(--pri); color:#fff; }
-    .s-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center; }
-    .s-mini { background:var(--bg); padding:8px 4px; border-radius:8px; border:1px solid var(--brd); }
-    .s-num { font-size:0.95rem; font-weight:800; color:var(--pri); }
-    .s-lbl { font-size:0.64rem; color:var(--mut); }
-    .scroll { overflow-x:auto; border:1px solid var(--brd); border-radius:8px; }
-    table { border-collapse:collapse; width:max-content; font-size:0.72rem; }
-    th, td { border:1px solid var(--brd); text-align:center; padding:5px 4px; }
-    .st-col { position:sticky; left:0; background:#fff; z-index:2; text-align:left; padding:5px 8px; font-weight:600; min-width:122px; border-right:2px solid var(--pri); }
-    .st-hd { position:sticky; left:0; background:var(--pri); color:#fff; z-index:3; min-width:122px; }
-    .d-th { background:var(--pri); color:#fff; min-width:34px; }
-    .d-sub { background:var(--pri-l); color:var(--pri); font-size:0.66rem; }
-    .bat { width:18px; height:26px; border:1.5px solid var(--pri); border-radius:4px; margin:0 auto; position:relative; display:flex; flex-direction:column-reverse; overflow:hidden; background:#fff; }
-    .bat::before { content:''; position:absolute; top:-4px; left:4px; width:7px; height:3px; background:var(--pri); }
-    .chk { width:18px; height:18px; border:1.5px solid var(--pri); border-radius:4px; display:inline-flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:800; color:transparent; }
-    .chk.on { background:var(--pri); color:#fff; }
-    .pct-r td { background:var(--pri-l); font-weight:800; color:var(--pri); }
-    .bar-bg { width:60px; height:7px; background:#e5d0ca; border-radius:99px; overflow:hidden; margin:0 auto; }
-    .bar-fl { height:100%; background:var(--pri); }
-    .btn-ai { width:100%; background:var(--pri); color:#fff; border:none; padding:13px; border-radius:12px; font-weight:700; font-size:0.86rem; }
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #192540;
+      --border: #263554;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.25);
+      --gold: #f59e0b;
+      --purple: #a855f7;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px 14px 92px; overflow-x: hidden; }
+
+    /* Countdown Banner */
+    .countdown-banner {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.15);
+    }
+    .countdown-banner.sim-mode {
+      border-color: var(--purple);
+      box-shadow: 0 4px 20px rgba(168, 85, 247, 0.22);
+    }
+    .countdown-banner.active-ramadhan {
+      border-color: var(--accent);
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+    .cd-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .cd-tag { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--gold); }
+    .sim-mode .cd-tag { color: var(--purple); }
+    .active-ramadhan .cd-tag { color: var(--accent); }
+    .cd-title { font-size: 14px; font-weight: 800; color: #fff; margin-top: 2px; }
+
+    /* 4-Box Countdown Grid */
+    .cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .cd-unit {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      padding: 7px 4px;
+      text-align: center;
+    }
+    .sim-mode .cd-unit { border-color: rgba(168, 85, 247, 0.45); }
+    .active-ramadhan .cd-unit { border-color: rgba(16, 185, 129, 0.45); }
+    .cd-num { font-size: 16px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+    .cd-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; margin-top: 1px; font-weight: 700; }
+
+    /* Preview Toggle Button */
+    .cd-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cd-sub { font-size: 11px; color: var(--muted); line-height: 1.3; flex: 1; }
+    .btn-preview {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 7px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .btn-preview.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
+
+    /* Header Realtime */
+    .top-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .clock-box h1 { font-size: 16px; font-weight: 800; color: #fff; }
+    .clock-box p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .live-time { font-size: 15px; font-weight: 800; color: var(--blue); font-variant-numeric: tabular-nums; text-align: right; }
+    .live-hijri { font-size: 11px; color: var(--gold); text-align: right; font-weight: 700; }
+
+    /* Animated Category Cards */
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .cat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .cat-icon { font-size: 20px; display: block; margin-bottom: 4px; animation: floatIcon 3s ease-in-out infinite; }
+    @keyframes floatIcon { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .cat-name { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .cat-val { font-size: 14px; font-weight: 800; color: #fff; margin-top: 2px; }
+
+    /* Faith Battery + Progress */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .battery-wrap { display: flex; align-items: center; gap: 10px; }
+    .battery-body {
+      flex: 1; height: 26px; border: 2px solid #475569; border-radius: 8px; padding: 2px; position: relative; background: #0f172a;
+    }
+    .battery-body::after {
+      content: ""; position: absolute; right: -6px; top: 6px; width: 4px; height: 10px; background: #475569; border-radius: 0 2px 2px 0;
+    }
+    .battery-fill {
+      height: 100%; width: 0%; border-radius: 4px;
+      background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981);
+      transition: width 0.35s ease;
+    }
+    .battery-pct { font-size: 14px; font-weight: 800; color: var(--accent); min-width: 44px; text-align: right; }
+
+    /* Khatam 30 Juz Character */
+    .khatam-box { display: flex; align-items: center; gap: 12px; }
+    .char-avatar {
+      width: 52px; height: 52px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0;
+    }
+    .khatam-info { flex: 1; }
+    .khatam-controls { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .btn-mini {
+      background: var(--card-2); border: 1px solid var(--border); color: #fff;
+      width: 30px; height: 30px; border-radius: 8px; font-weight: 800; font-size: 16px; cursor: pointer;
+    }
+    .btn-mini.locked, .locked-el { opacity: 0.55; cursor: not-allowed; }
+    .prog-bar { height: 8px; background: #0f172a; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .prog-fill { height: 100%; background: var(--blue); width: 0%; transition: width 0.3s; }
+
+    /* Day Selector */
+    .day-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .day-strip::-webkit-scrollbar { height: 4px; }
+    .day-strip::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    .day-pill {
+      padding: 6px 11px; border-radius: 9px; background: var(--card-2); border: 1px solid var(--border);
+      color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .day-pill.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+
+    /* 14 Target Checklist */
+    .target-list { display: grid; grid-template-columns: 1fr; gap: 7px; }
+    .target-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; cursor: pointer;
+    }
+    .target-item.checked { border-color: var(--accent); background: rgba(16, 185, 129, 0.1); }
+    .target-left { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; }
+    .check-box {
+      width: 20px; height: 20px; border-radius: 6px; border: 2px solid #475569;
+      display: flex; align-items: center; justify-content: center; font-size: 12px; color: #052e16; font-weight: 900;
+    }
+    .target-item.checked .check-box { background: var(--accent); border-color: var(--accent); }
+    .tag-wajib { font-size: 10px; padding: 2px 6px; border-radius: 6px; background: rgba(245,158,11,0.15); color: var(--gold); font-weight: 700; }
+
+    /* 30-Day Matrix Table */
+    .matrix-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { border-collapse: collapse; width: 100%; font-size: 11px; }
+    th, td { border: 1px solid var(--border); padding: 5px 6px; text-align: center; white-space: nowrap; }
+    th { background: #0f172a; color: var(--muted); position: sticky; top: 0; }
+    td:first-child, th:first-child { position: sticky; left: 0; background: var(--card); text-align: left; font-weight: 600; z-index: 2; }
+    .cell-dot { width: 14px; height: 14px; border-radius: 4px; display: inline-block; background: #1e293b; cursor: pointer; }
+    .cell-dot.on { background: var(--accent); }
+
+    /* Area Chart + AI Alert */
+    svg.area-chart { width: 100%; height: 120px; display: block; }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .stat-box { background: var(--card-2); border-radius: 10px; padding: 8px; text-align: center; }
+    .stat-box span { display: block; font-size: 10px; color: var(--muted); }
+    .stat-box strong { font-size: 14px; color: #fff; }
+    .ai-alert {
+      margin-top: 10px; padding: 10px; border-radius: 10px; font-size: 12px; line-height: 1.45;
+      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.35); color: #e0f2fe;
+    }
+
+    /* Sticky Bottom Action */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; padding: 10px 14px;
+      background: rgba(11, 17, 32, 0.94); backdrop-filter: blur(8px); border-top: 1px solid var(--border); z-index: 50;
+    }
+    .btn-send {
+      width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 13.5px; font-weight: 800;
+      background: linear-gradient(90deg, #10b981, #059669); color: #fff; cursor: pointer;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+    .btn-send.locked {
+      background: #1e293b; color: var(--gold); border: 1px solid var(--gold); box-shadow: none;
+    }
+    .btn-send.sim-locked {
+      background: rgba(168, 85, 247, 0.16); color: #e9d5ff; border: 1px solid var(--purple); box-shadow: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-90px);
+      background: #0f172a; border: 1px solid var(--gold); color: #fff; padding: 10px 16px;
+      border-radius: 12px; font-size: 12px; font-weight: 700; z-index: 99;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5); transition: transform 0.3s ease; text-align: center; max-width: 92%;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <div class="top-banner">
-    <div class="dome">🕌</div>
-    <div class="title">Ramadhan Planner & Tracker</div>
-    <div class="sub">Eksklusif MyAI_bot • My Store</div>
-  </div>
-  <div class="grid2">
-    <div class="box">
-      <div class="b-head">Tanggal & Waktu</div>
-      <div class="b-body">
-        <div class="date" id="liveDate">--/--/----</div>
-        <div style="font-size:0.65rem;color:var(--mut);">Jam Real-Time</div>
-        <div class="clock" id="liveClock">00:00:00</div>
+
+  <div id="toast" class="toast">⏳ Ramadhan belum dimulai!</div>
+
+  <!-- Banner Hitung Mundur Real-Time + Tombol Preview -->
+  <div id="cdBanner" class="countdown-banner">
+    <div class="cd-top">
+      <div>
+        <div id="cdTag" class="cd-tag">🔒 PRA-RAMADHAN • TERKUNCI</div>
+        <div id="cdTitle" class="cd-title">Menuju 1 Ramadhan 1448 H</div>
       </div>
+      <button id="btnPreviewToggle" class="btn-preview" onclick="togglePreviewMode()">🧪 Coba Preview</button>
     </div>
-    <div class="box">
-      <div class="b-head">Progres & Animasi</div>
-      <div class="b-body">
-        <select id="habitSel" onchange="renderAll()"></select>
-        <div class="anim" id="animIcon">🤲</div>
-        <div style="font-size:1.05rem;font-weight:800;color:var(--pri);" id="animPct">0%</div>
-      </div>
+
+    <div class="cd-grid">
+      <div class="cd-unit"><div id="cdDays" class="cd-num">00</div><div class="cd-lbl">Hari</div></div>
+      <div class="cd-unit"><div id="cdHours" class="cd-num">00</div><div class="cd-lbl">Jam</div></div>
+      <div class="cd-unit"><div id="cdMins" class="cd-num">00</div><div class="cd-lbl">Menit</div></div>
+      <div class="cd-unit"><div id="cdSecs" class="cd-num">00</div><div class="cd-lbl">Detik</div></div>
+    </div>
+
+    <div class="cd-footer">
+      <div id="cdSub" class="cd-sub">Klik <b>"🧪 Coba Preview"</b> untuk simulasi mengisi. Data asli otomatis reset & terbuka saat 1 Ramadhan.</div>
     </div>
   </div>
-  <div class="k-card">
-    <div class="k-head">📖 Progress Khatam Al-Qur'an (30 Juz)</div>
-    <div class="k-body">
-      <div style="text-align:center;flex:1;">
-        <div style="font-size:2.6rem;" id="kFace">😢</div>
-        <div style="font-size:0.68rem;font-weight:700;color:var(--mut);" id="kMood">Yuk mulai baca!</div>
+
+  <!-- Header Tanggal & Jam Real-Time -->
+  <div class="top-header">
+    <div class="clock-box">
+      <h1>🌙 Ramadhan Tracker V2</h1>
+      <p id="dateText">Memuat tanggal...</p>
+    </div>
+    <div>
+      <div id="clockText" class="live-time">00:00:00</div>
+      <div id="statusBadge" class="live-hijri">Mode Terkunci</div>
+    </div>
+  </div>
+
+  <!-- Kartu Animasi Kategori Ibadah -->
+  <div class="cat-grid">
+    <div class="cat-card">
+      <span class="cat-icon">🕌</span>
+      <div class="cat-name">Sholat & Wajib</div>
+      <div id="catWajib" class="cat-val">0/6</div>
+    </div>
+    <div class="cat-card">
+      <span class="cat-icon">📖</span>
+      <div class="cat-name">Tilawah & Sunnah</div>
+      <div id="catSunnah" class="cat-val">0/5</div>
+    </div>
+    <div class="cat-card">
+      <span class="cat-icon">🤲</span>
+      <div class="cat-name">Amalan & Akhlak</div>
+      <div id="catAkhlak" class="cat-val">0/3</div>
+    </div>
+  </div>
+
+  <!-- Baterai Your Faith's Power -->
+  <div class="card">
+    <div class="card-title">
+      <span>🔋 Your Faith's Power (Hari ke-<span id="labelDay">1</span>)</span>
+      <span id="powerLabel" style="font-size:11px; color:var(--gold);">Terkunci</span>
+    </div>
+    <div class="battery-wrap">
+      <div class="battery-body">
+        <div id="batteryFill" class="battery-fill"></div>
       </div>
-      <div style="position:relative;width:90px;height:90px;display:flex;align-items:center;justify-content:center;">
-        <svg width="90" height="90" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="38" fill="none" stroke="#ead7d1" stroke-width="14"/>
-          <circle id="dArc" cx="50" cy="50" r="38" fill="none" stroke="#6d3b2e" stroke-width="14" stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" transform="rotate(-90 50 50)"/>
-        </svg>
-        <div style="position:absolute;text-align:center;font-weight:800;color:var(--pri);font-size:0.85rem;">
-          <div id="kPct">0%</div><div style="font-size:0.58rem;color:var(--mut);" id="kJuz">0/30 Juz</div>
+      <div id="batteryPct" class="battery-pct">0%</div>
+    </div>
+  </div>
+
+  <!-- Progress Khatam 30 Juz + Karakter Ekspresif -->
+  <div class="card">
+    <div class="card-title">
+      <span>📚 Progress Khatam Al-Qur'an</span>
+      <span id="juzText" style="color:var(--blue); font-size:12px;">0 / 30 Juz</span>
+    </div>
+    <div class="khatam-box">
+      <div id="charAvatar" class="char-avatar">🙂</div>
+      <div class="khatam-info">
+        <div id="charMood" style="font-size:12px; font-weight:700;">Target: 1 Juz per hari menuju Khatam!</div>
+        <div class="prog-bar"><div id="khatamFill" class="prog-fill"></div></div>
+        <div class="khatam-controls">
+          <button id="btnMinusJuz" class="btn-mini" onclick="changeJuz(-1)">−</button>
+          <span style="font-size:12px; color:var(--muted);">Tambah / Kurangi Juz</span>
+          <button id="btnPlusJuz" class="btn-mini" onclick="changeJuz(1)">+</button>
         </div>
       </div>
-      <div style="text-align:center;flex:1;">
-        <div style="font-size:0.7rem;font-weight:700;color:var(--pri);margin-bottom:5px;">Update Juz</div>
-        <button class="juz-btn" onclick="chgJuz(-1)">−</button>
-        <button class="juz-btn" onclick="chgJuz(1)">+</button>
-      </div>
     </div>
   </div>
-  <div class="alert warn" id="aiBox">
-    <div style="font-weight:800;margin-bottom:2px;" id="aiTitle">🤖 Pengingat MyAI_bot</div>
-    <div id="aiMsg">Memuat evaluasi ibadah...</div>
-  </div>
-  <div class="stat-card">
-    <div class="tabs">
-      <button class="tab active" id="t-daily" onclick="setTab('daily')">Harian</button>
-      <button class="tab" id="t-weekly" onclick="setTab('weekly')">Mingguan</button>
-      <button class="tab" id="t-monthly" onclick="setTab('monthly')">1 Bulan Full</button>
+
+  <!-- Checklist 14 Target Ibadah Harian -->
+  <div class="card">
+    <div class="card-title">
+      <span>✅ 14 Target Ibadah Harian</span>
+      <span style="font-size:11px; color:var(--muted);">Pilih Hari 1–30</span>
     </div>
-    <div class="s-grid" id="sGrid"></div>
+    <div id="dayStrip" class="day-strip"></div>
+    <div id="targetList" class="target-list"></div>
   </div>
-  <div class="sheet-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.72rem;color:var(--mut);">
-      <span><strong>⚡ Your Faith's Power</strong> (Geser 👉)</span>
-      <select id="daySel" onchange="chgDay(this.value)" style="width:auto;margin:0;"></select>
+
+  <!-- Matriks Sheet 30 Hari -->
+  <div class="card">
+    <div class="card-title">
+      <span>📊 Matriks Ibadah 30 Hari</span>
+      <span style="font-size:11px; color:var(--muted);">Geser ke samping →</span>
     </div>
-    <div class="scroll"><table id="pTable"></table></div>
+    <div class="matrix-wrap">
+      <table id="matrixTable"></table>
+    </div>
   </div>
-  <div class="wave-box">
-    <div style="font-size:0.76rem;font-weight:800;color:var(--pri);margin-bottom:6px;text-align:center;">📈 Grafik Gelombang Konsistensi (30 Hari)</div>
-    <svg id="wSvg" viewBox="0 0 340 120" style="width:100%;height:auto;display:block;"></svg>
+
+  <!-- Grafik Gelombang Area Chart & Statistik Cerdas AI -->
+  <div class="card">
+    <div class="card-title">
+      <span>📈 Grafik Konsistensi & Analisis AI</span>
+      <span style="font-size:11px; color:var(--accent);">30 Hari</span>
+    </div>
+    <svg id="areaChart" class="area-chart" viewBox="0 0 300 100" preserveAspectRatio="none"></svg>
+    <div class="stat-row">
+      <div class="stat-box"><span>Hari Ini</span><strong id="statToday">0%</strong></div>
+      <div class="stat-box"><span>Rata-rata 7H</span><strong id="statWeek">0%</strong></div>
+      <div class="stat-box"><span>Rata-rata 30H</span><strong id="statMonth">0%</strong></div>
+    </div>
+    <div id="aiAlert" class="ai-alert">
+      🤖 <b>Peringatan Cerdas MyAI:</b> Memuat analisis progres ibadah...
+    </div>
   </div>
-  <button class="btn-ai" onclick="sendBot()">✨ Kirim Laporan & Minta Evaluasi ke MyAI_bot</button>
+
+  <!-- Tombol Kirim Evaluasi ke Bot -->
+  <div class="bottom-bar">
+    <button id="btnSend" class="btn-send" onclick="sendToBot()">
+      ✨ Kirim Laporan & Minta Evaluasi ke MyAI_bot
+    </button>
+  </div>
 
   <script>
-    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-    if (tg) { tg.expand(); tg.ready(); }
-    const HABITS = [
-      {id:"sahur",n:"Sahur",w:false,i:"🍽️"}, {id:"puasa",n:"Puasa",w:true,i:"🌙"},
-      {id:"subuh",n:"Shalat Shubuh",w:true,i:"🌅"}, {id:"mpagi",n:"Dzikir Al-Ma'tsurat",w:false,i:"📿"},
-      {id:"dhuha",n:"Shalat Dhuha",w:false,i:"☀️"}, {id:"kajian",n:"Kajian off/online",w:false,i:"💻"},
-      {id:"dzuhur",n:"Shalat Dzuhur",w:true,i:"🕌"}, {id:"tilawah",n:"Tilawah",w:false,i:"📖"},
-      {id:"ashar",n:"Shalat Ashar",w:true,i:"🌤️"}, {id:"msore",n:"Al-Ma'tsurat",w:false,i:"🤲"},
-      {id:"maghrib",n:"Shalat Maghrib",w:true,i:"🌇"}, {id:"isya",n:"Shalat Isya",w:true,i:"🌃"},
-      {id:"tarawih",n:"Tarawih",w:false,i:"🧎"}, {id:"sedekah",n:"Sedekah",w:false,i:"💝"}
+    // ============================================================
+    // PENGATURAN TANGGAL MULAI 1 RAMADHAN (YYYY-MM-DD)
+    // ============================================================
+    const RAMADHAN_START = "2027-02-08";
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const TARGETS = [
+      { name: "Puasa Ramadhan Penuh", cat: "wajib", wajib: true },
+      { name: "Sholat Subuh Tepat Waktu", cat: "wajib", wajib: true },
+      { name: "Sholat Dzuhur Tepat Waktu", cat: "wajib", wajib: true },
+      { name: "Sholat Ashar Tepat Waktu", cat: "wajib", wajib: true },
+      { name: "Sholat Maghrib Tepat Waktu", cat: "wajib", wajib: true },
+      { name: "Sholat Isya Tepat Waktu", cat: "wajib", wajib: true },
+      { name: "Sholat Tarawih & Witir", cat: "sunnah", wajib: false },
+      { name: "Sahur & Doa Sahur", cat: "sunnah", wajib: false },
+      { name: "Tilawah Al-Qur'an (Target 1 Juz)", cat: "sunnah", wajib: false },
+      { name: "Sholat Dhuha", cat: "sunnah", wajib: false },
+      { name: "Qiyamul Lail / Tahajud", cat: "sunnah", wajib: false },
+      { name: "Sedekah Harian", cat: "akhlak", wajib: false },
+      { name: "Dzikir Pagi & Petang", cat: "akhlak", wajib: false },
+      { name: "Menjaga Lisan & Emosi", cat: "akhlak", wajib: false }
     ];
-    const DAYS = ["Sab","Min","Sen","Sel","Rab","Kam","Jum"];
-    let st = {c:{}, j:0, d:1}, tab = "daily";
 
-    function tick() {
-      const n = new Date();
-      document.getElementById("liveDate").innerText = String(n.getDate()).padStart(2,'0')+"/"+String(n.getMonth()+1).padStart(2,'0')+"/"+n.getFullYear();
-      document.getElementById("liveClock").innerText = n.toTimeString().split(' ')[0];
-    }
-    setInterval(tick, 1000); tick();
+    // State asli Ramadhan (tersimpan permanen saat Ramadhan dimulai)
+    let realState = JSON.parse(localStorage.getItem("ramadhan_v2_real") || "null") || {
+      selectedDay: 1,
+      juz: 0,
+      days: {}
+    };
 
-    function save() {
-      const r = JSON.stringify(st);
-      localStorage.setItem("myai_ram_v2", r);
-      if (tg && tg.CloudStorage) try { tg.CloudStorage.setItem("myai_ram_v2", r); } catch(e){}
-    }
-    function load(cb) {
-      const l = localStorage.getItem("myai_ram_v2");
-      if (l) try { st = JSON.parse(l); } catch(e){}
-      if (tg && tg.CloudStorage) {
-        try { tg.CloudStorage.getItem("myai_ram_v2", (e,v)=>{ if(!e&&v) try{st=JSON.parse(v);}catch(x){} cb(); }); return; } catch(e){}
-      }
-      cb();
-    }
-    function init() {
-      const hs = document.getElementById("habitSel");
-      HABITS.forEach(h => { const o = document.createElement("option"); o.value=h.id; o.innerText=h.n; hs.appendChild(o); });
-      hs.value = "tarawih";
-      const ds = document.getElementById("daySel");
-      for(let i=1;i<=30;i++){ const o = document.createElement("option"); o.value=i; o.innerText="Hari ke-"+i; ds.appendChild(o); }
-    }
-    function tog(d, id) {
-      if(!st.c[d]) st.c[d] = {};
-      st.c[d][id] = !st.c[d][id];
-      save(); renderAll();
-    }
-    function chgJuz(v) { st.j = Math.min(30, Math.max(0, (st.j||0)+v)); save(); renderAll(); }
-    function chgDay(v) { st.d = parseInt(v)||1; save(); renderAll(); }
-    function setTab(t) {
-      tab = t;
-      ["daily","weekly","monthly"].forEach(x => document.getElementById("t-"+x).classList.toggle("active", x===t));
-      renderStats();
-    }
-    function dayPct(d) {
-      const o = st.c[d]||{}; let cnt=0;
-      HABITS.forEach(h => { if(o[h.id]) cnt++; });
-      return Math.round((cnt/HABITS.length)*100);
-    }
-    function renderAll() {
-      document.getElementById("daySel").value = st.d||1;
-      const sid = document.getElementById("habitSel").value;
-      const sh = HABITS.find(h=>h.id===sid)||HABITS[0];
-      let hd=0; for(let d=1;d<=30;d++) if(st.c[d]&&st.c[d][sid]) hd++;
-      document.getElementById("animIcon").innerText = sh.i;
-      document.getElementById("animPct").innerText = Math.round((hd/30)*100)+"%";
+    // State simulasi sementara (selalu kosong/reset saat keluar preview atau Ramadhan dimulai)
+    let previewState = {
+      selectedDay: 1,
+      juz: 0,
+      days: {}
+    };
 
-      const jz = st.j||0, kp = Math.round((jz/30)*100);
-      document.getElementById("dArc").style.strokeDashoffset = 238.76 - (kp/100)*238.76;
-      document.getElementById("kPct").innerText = kp+"%";
-      document.getElementById("kJuz").innerText = jz+"/30 Juz";
-      const f = document.getElementById("kFace"), m = document.getElementById("kMood");
-      if(kp===0){f.innerText="😢";m.innerText="Yuk mulai baca!";}
-      else if(kp<30){f.innerText="🙁";m.innerText="Terus tambah juz-nya!";}
-      else if(kp<70){f.innerText="🙂";m.innerText="MasyaAllah, semangat!";}
-      else if(kp<100){f.innerText="😄";m.innerText="Sebentar lagi khatam!";}
-      else{f.innerText="🥳";m.innerText="Alhamdulillah Khatam!";}
+    let isRamadhanStarted = false;
+    let isPreviewMode = false;
 
-      let htm = "<thead><tr><th class='st-hd'>Faith's Power ⚡</th>";
-      for(let d=1;d<=30;d++){
-        const p = dayPct(d), col = p>=80?"#16a34a":(p>=40?"#f59e0b":"#ef4444");
-        htm += `<th><div class="bat"><div style="width:100%;height:${p}%;background:${col};"></div></div></th>`;
-      }
-      htm += "<th style='background:#faf3f0;'>Progres</th></tr><tr><th class='st-hd'>Ibadah (*Wajib)</th>";
-      for(let d=1;d<=30;d++) htm += `<th class="d-th">${DAYS[(d-1)%7]}<div class="d-sub">${d}</div></th>`;
-      htm += "<th class='d-th'>30 Hr</th></tr></thead><tbody>";
+    function activeState() {
+      return (!isRamadhanStarted && isPreviewMode) ? previewState : realState;
+    }
 
-      HABITS.forEach(h => {
-        let rc = 0;
-        htm += `<tr><td class="st-col">${h.n}${h.w?" <span style='color:var(--red)'>*</span>":""}</td>`;
-        for(let d=1;d<=30;d++){
-          const on = !!(st.c[d]&&st.c[d][h.id]); if(on) rc++;
-          htm += `<td><span class="chk ${on?'on':''}" onclick="tog(${d},'${h.id}')">✓</span></td>`;
+    function canEdit() {
+      return isRamadhanStarted || isPreviewMode;
+    }
+
+    function pad2(n) {
+      return String(Math.max(0, n)).padStart(2, "0");
+    }
+
+    function updateCountdownAndClock() {
+      const now = new Date();
+      document.getElementById("dateText").textContent = now.toLocaleDateString("id-ID", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      });
+      document.getElementById("clockText").textContent = now.toLocaleTimeString("id-ID", { hour12: false });
+
+      const start = new Date(RAMADHAN_START + "T00:00:00");
+      const diffMs = start.getTime() - now.getTime();
+
+      const banner = document.getElementById("cdBanner");
+      const tag = document.getElementById("cdTag");
+      const title = document.getElementById("cdTitle");
+      const sub = document.getElementById("cdSub");
+      const statusBadge = document.getElementById("statusBadge");
+      const btnToggle = document.getElementById("btnPreviewToggle");
+      const btnSend = document.getElementById("btnSend");
+
+      if (diffMs > 0) {
+        const wasStarted = isRamadhanStarted;
+        isRamadhanStarted = false;
+
+        const totalSecs = Math.floor(diffMs / 1000);
+        const days = Math.floor(totalSecs / 86400);
+        const hours = Math.floor((totalSecs % 86400) / 3600);
+        const mins = Math.floor((totalSecs % 3600) / 60);
+        const secs = totalSecs % 60;
+
+        document.getElementById("cdDays").textContent = pad2(days);
+        document.getElementById("cdHours").textContent = pad2(hours);
+        document.getElementById("cdMins").textContent = pad2(mins);
+        document.getElementById("cdSecs").textContent = pad2(secs);
+
+        btnToggle.style.display = "inline-block";
+
+        if (isPreviewMode) {
+          banner.className = "countdown-banner sim-mode";
+          tag.textContent = "🧪 MODE SIMULASI AKTIF • DATA SEMENTARA";
+          title.textContent = "Uji Coba Pengisian Tracker";
+          sub.innerHTML = "Silakan centang ibadah & coba fitur. Data simulasi <b>tidak disimpan</b> sebagai data asli Ramadhan.";
+          statusBadge.textContent = "Mode Simulasi";
+          statusBadge.style.color = "#c084fc";
+          btnToggle.textContent = "✖ Tutup Preview";
+          btnToggle.classList.add("active");
+
+          btnSend.className = "btn-send sim-locked";
+          btnSend.textContent = "🧪 Mode Preview • Kirim AI Aktif Saat 1 Ramadhan";
+        } else {
+          banner.className = "countdown-banner";
+          tag.textContent = "🔒 HITUNG MUNDUR 1 RAMADHAN 1448 H";
+          title.textContent = "Belum Dimulai • Mode Terkunci";
+          sub.innerHTML = "Tekan <b>\"🧪 Coba Preview\"</b> untuk mencoba mengisi sebelum Ramadhan resmi dimulai.";
+          statusBadge.textContent = "Terkunci";
+          statusBadge.style.color = "#f59e0b";
+          btnToggle.textContent = "🧪 Coba Preview";
+          btnToggle.classList.remove("active");
+
+          btnSend.className = "btn-send locked";
+          btnSend.textContent = `🔒 Terkunci • Aktif Saat 1 Ramadhan (${days}H ${pad2(hours)}J lagi)`;
         }
-        const rp = Math.round((rc/30)*100);
-        htm += `<td style="background:#faf3f0;"><div class="bar-bg"><div class="bar-fl" style="width:${rp}%"></div></div><div style="font-size:0.6rem;font-weight:700;">${rp}%</div></td></tr>`;
-      });
 
-      htm += "<tr class='pct-r'><td class='st-col' style='background:var(--pri-l);'>Percentage</td>";
-      const pcts = [];
-      for(let d=1;d<=30;d++){ const p=dayPct(d); pcts.push(p); htm += `<td>${p}%</td>`; }
-      htm += `<td>${Math.round(pcts.reduce((a,b)=>a+b,0)/30)}%</td></tr></tbody>`;
-      document.getElementById("pTable").innerHTML = htm;
-
-      renderWave(pcts); renderStats(); renderAI();
-    }
-    function renderWave(pcts) {
-      const svg = document.getElementById("wSvg"), w=310, h=90, pL=25, pT=10;
-      let g = "";
-      [100,75,50,25,0].forEach(v => {
-        const y = pT + h - (v/100)*h;
-        g += `<line x1="${pL}" y1="${y}" x2="${pL+w}" y2="${y}" stroke="#ead7d1" stroke-width="0.8"/><text x="2" y="${y+3}" font-size="7" fill="#8c6d65">${v}%</text>`;
-      });
-      const pts = pcts.map((p,i)=>[pL+(i/29)*w, pT+h-(p/100)*h]);
-      let dp = `M ${pts[0][0]} ${pts[0][1]}`;
-      for(let i=0;i<pts.length-1;i++){
-        const xc=(pts[i][0]+pts[i+1][0])/2, yc=(pts[i][1]+pts[i+1][1])/2;
-        dp += ` Q ${pts[i][0]} ${pts[i][1]}, ${xc} ${yc}`;
-      }
-      const lst = pts[pts.length-1]; dp += ` T ${lst[0]} ${lst[1]}`;
-      svg.innerHTML = `${g}<path d="${dp} L ${lst[0]} ${pT+h} L ${pts[0][0]} ${pT+h} Z" fill="rgba(109,59,46,0.25)"/><path d="${dp}" fill="none" stroke="#6d3b2e" stroke-width="2"/>`;
-    }
-    function renderStats() {
-      const g = document.getElementById("sGrid"), ad = st.d||1;
-      if(tab==="daily"){
-        const o = st.c[ad]||{}, wd = HABITS.filter(h=>h.w&&o[h.id]).length, sd = HABITS.filter(h=>!h.w&&o[h.id]).length;
-        g.innerHTML = `<div class="s-mini"><div class="s-num">${dayPct(ad)}%</div><div class="s-lbl">Hari ke-${ad}</div></div><div class="s-mini"><div class="s-num">${wd}/6</div><div class="s-lbl">Ibadah Wajib</div></div><div class="s-mini"><div class="s-num">${sd}/8</div><div class="s-lbl">Amalan Sunnah</div></div>`;
-      } else if(tab==="weekly"){
-        const wk = Math.ceil(ad/7), sD=(wk-1)*7+1, eD=Math.min(30,wk*7);
-        let sum=0, cnt=0, wt=0;
-        for(let d=sD;d<=eD;d++){ sum+=dayPct(d); cnt++; const o=st.c[d]||{}; wt+=HABITS.filter(h=>h.w&&o[h.id]).length; }
-        g.innerHTML = `<div class="s-mini"><div class="s-num">Pekan ${wk}</div><div class="s-lbl">Hari ${sD}-${eD}</div></div><div class="s-mini"><div class="s-num">${Math.round(sum/cnt)}%</div><div class="s-lbl">Rata-rata</div></div><div class="s-mini"><div class="s-num">${wt}/${cnt*6}</div><div class="s-lbl">Wajib Terjaga</div></div>`;
+        if (wasStarted) renderAll();
       } else {
-        let sum=0, full=0, tot=0;
-        for(let d=1;d<=30;d++){ const p=dayPct(d); sum+=p; if(p===100) full++; const o=st.c[d]||{}; tot+=HABITS.filter(h=>o[h.id]).length; }
-        g.innerHTML = `<div class="s-mini"><div class="s-num">${Math.round(sum/30)}%</div><div class="s-lbl">Rata-rata 30 Hr</div></div><div class="s-mini"><div class="s-num">${full} Hr</div><div class="s-lbl">Penuh 100%</div></div><div class="s-mini"><div class="s-num">${tot}/420</div><div class="s-lbl">Total Amalan</div></div>`;
+        const justStarted = !isRamadhanStarted;
+        isRamadhanStarted = true;
+        isPreviewMode = false;
+
+        const elapsedMs = now.getTime() - start.getTime();
+        const ramadhanDay = Math.min(30, Math.max(1, Math.floor(elapsedMs / 86400000) + 1));
+
+        document.getElementById("cdDays").textContent = pad2(ramadhanDay);
+        document.getElementById("cdHours").textContent = pad2(now.getHours());
+        document.getElementById("cdMins").textContent = pad2(now.getMinutes());
+        document.getElementById("cdSecs").textContent = pad2(now.getSeconds());
+
+        banner.className = "countdown-banner active-ramadhan";
+        tag.textContent = "🌙 RAMADHAN TELAH DIMULAI • LIVE";
+        title.textContent = `Hari ke-${ramadhanDay} Ramadhan 1448 H`;
+        sub.textContent = "Semua catatan tersimpan otomatis untuk evaluasi harian bersama MyAI_bot.";
+        statusBadge.textContent = `Hari ke-${ramadhanDay}`;
+        statusBadge.style.color = "#10b981";
+        btnToggle.style.display = "none";
+
+        btnSend.className = "btn-send";
+        btnSend.textContent = "✨ Kirim Laporan & Minta Evaluasi ke MyAI_bot";
+
+        if (justStarted) renderAll();
       }
     }
-    function renderAI() {
-      const ad = st.d||1, p = dayPct(ad), o = st.c[ad]||{}, mw = HABITS.filter(h=>h.w&&!o[h.id]).map(h=>h.n);
-      const b = document.getElementById("aiBox"), t = document.getElementById("aiTitle"), m = document.getElementById("aiMsg");
-      if(mw.length>0){ b.className="alert warn"; t.innerText=`⚠️ Peringatan Ibadah Wajib (Hari ke-${ad})`; m.innerText=`Skor baru ${p}%. Ibadah wajib belum dicentang: ${mw.join(", ")}. Yuk segera lengkapi!`; }
-      else if(p<70){ b.className="alert mid"; t.innerText=`💡 Pengingat MyAI_bot (Hari ke-${ad})`; m.innerText=`Ibadah wajib terjaga, tapi skor masih ${p}% (di bawah rata-rata 70%). Tambah Dhuha, Tilawah, atau Sedekah!`; }
-      else{ b.className="alert good"; t.innerText=`🌟 Evaluasi Positif (Hari ke-${ad})`; m.innerText=`MasyaAllah! Skor hari ke-${ad} mencapai ${p}% dan semua ibadah wajib lengkap!`; }
-    }
-function sendBot() {
-  const ad = st.d || 1, o = st.c[ad] || {};
-  const doneList = HABITS.filter(h => o[h.id]).map(h => h.n);
-  const mw = HABITS.filter(h => h.w && !o[h.id]).map(h => h.n);
-  if (mw.length > 0) doneList.push(`⚠️ Wajib terlewat: ${mw.join(", ")}`);
-  doneList.push(`📖 Khatam: ${st.j || 0}/30 Juz`);
 
-  const pay = { action: "ramadhan_ai", day: ad, checked: doneList, pct: dayPct(ad) };
-  if (tg) { tg.sendData(JSON.stringify(pay)); tg.close(); }
-  else alert("Data siap dikirim:\n" + JSON.stringify(pay));
-}
-    init(); load(renderAll);
+    function togglePreviewMode() {
+      if (isRamadhanStarted) return;
+      isPreviewMode = !isPreviewMode;
+      if (isPreviewMode) {
+        previewState = { selectedDay: 1, juz: 0, days: {} };
+        showToast("🧪 Mode Simulasi aktif! Silakan coba centang ibadah & tambah Juz.");
+      } else {
+        previewState = { selectedDay: 1, juz: 0, days: {} };
+        showToast("🔒 Mode Simulasi ditutup. Data sementara direset.");
+      }
+      updateCountdownAndClock();
+      renderAll();
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2700);
+    }
+
+    function saveRealState() {
+      if (isRamadhanStarted) {
+        localStorage.setItem("ramadhan_v2_real", JSON.stringify(realState));
+      }
+    }
+
+    function getDayChecked(day) {
+      return activeState().days[String(day)] || [];
+    }
+
+    function toggleTarget(day, idx) {
+      if (!canEdit()) {
+        showToast("🔒 Belum Ramadhan! Tekan tombol \"🧪 Coba Preview\" di atas untuk mencoba mengisi.");
+        return;
+      }
+      const st = activeState();
+      const key = String(day);
+      const arr = st.days[key] ? [...st.days[key]] : [];
+      const pos = arr.indexOf(idx);
+      if (pos >= 0) arr.splice(pos, 1);
+      else arr.push(idx);
+      st.days[key] = arr;
+      saveRealState();
+      renderAll();
+    }
+
+    function changeJuz(delta) {
+      if (!canEdit()) {
+        showToast("🔒 Belum Ramadhan! Tekan tombol \"🧪 Coba Preview\" di atas untuk mencoba.");
+        return;
+      }
+      const st = activeState();
+      st.juz = Math.min(30, Math.max(0, st.juz + delta));
+      saveRealState();
+      renderAll();
+    }
+
+    function selectDay(day) {
+      activeState().selectedDay = day;
+      saveRealState();
+      renderAll();
+    }
+
+    function renderDayStrip() {
+      const st = activeState();
+      const wrap = document.getElementById("dayStrip");
+      wrap.innerHTML = "";
+      for (let d = 1; d <= 30; d++) {
+        const btn = document.createElement("button");
+        btn.className = "day-pill" + (st.selectedDay === d ? " active" : "");
+        btn.textContent = `H-${d}`;
+        btn.onclick = () => selectDay(d);
+        wrap.appendChild(btn);
+      }
+    }
+
+    function renderChecklist() {
+      const st = activeState();
+      const d = st.selectedDay;
+      const editable = canEdit();
+      document.getElementById("labelDay").textContent = d;
+      const checked = getDayChecked(d);
+      const list = document.getElementById("targetList");
+      list.innerHTML = "";
+
+      let cWajib = 0, cSunnah = 0, cAkhlak = 0;
+
+      TARGETS.forEach((t, idx) => {
+        const isOn = checked.includes(idx);
+        if (isOn) {
+          if (t.cat === "wajib") cWajib++;
+          if (t.cat === "sunnah") cSunnah++;
+          if (t.cat === "akhlak") cAkhlak++;
+        }
+
+        const row = document.createElement("div");
+        row.className = "target-item" + (isOn ? " checked" : "") + (!editable ? " locked-el" : "");
+        row.onclick = () => toggleTarget(d, idx);
+        row.innerHTML = `
+          <div class="target-left">
+            <div class="check-box">${isOn ? "✓" : ""}</div>
+            <span>${t.name}</span>
+          </div>
+          ${t.wajib ? '<span class="tag-wajib">Wajib</span>' : ""}
+        `;
+        list.appendChild(row);
+      });
+
+      document.getElementById("catWajib").textContent = `${cWajib}/6`;
+      document.getElementById("catSunnah").textContent = `${cSunnah}/5`;
+      document.getElementById("catAkhlak").textContent = `${cAkhlak}/3`;
+
+      document.getElementById("btnMinusJuz").classList.toggle("locked", !editable);
+      document.getElementById("btnPlusJuz").classList.toggle("locked", !editable);
+
+      const pct = Math.round((checked.length / TARGETS.length) * 100);
+      document.getElementById("batteryFill").style.width = pct + "%";
+      document.getElementById("batteryPct").textContent = pct + "%";
+
+      const pLabel = document.getElementById("powerLabel");
+      if (!editable) pLabel.textContent = "🔒 Terkunci";
+      else if (isPreviewMode) pLabel.textContent = "🧪 Simulasi Preview";
+      else if (pct >= 85) pLabel.textContent = "🔥 Iman Full Power!";
+      else if (pct >= 50) pLabel.textContent = "⚡ Terus Tingkatkan!";
+      else pLabel.textContent = "🌱 Ayo Kejar Target!";
+    }
+
+    function renderKhatam() {
+      const j = activeState().juz;
+      const pct = Math.round((j / 30) * 100);
+      document.getElementById("juzText").textContent = `${j} / 30 Juz (${pct}%)`;
+      document.getElementById("khatamFill").style.width = pct + "%";
+
+      const avatar = document.getElementById("charAvatar");
+      const mood = document.getElementById("charMood");
+      if (j === 0) { avatar.textContent = "🙂"; mood.textContent = "Target: 1 Juz per hari menuju Khatam!"; }
+      else if (j < 10) { avatar.textContent = "😄"; mood.textContent = "Awal yang bagus! Pertahankan ritme 1 juz/hari."; }
+      else if (j < 20) { avatar.textContent = "🤩"; mood.textContent = "MasyaAllah, sudah melewati sepertiga jalan!"; }
+      else if (j < 30) { avatar.textContent = "🔥"; mood.textContent = "Sedikit lagi Khatam 30 Juz, tetap fokus!"; }
+      else { avatar.textContent = "👑"; mood.textContent = "Alhamdulillah Khatam 30 Juz Ramadhan!"; }
+    }
+
+    function renderMatrix() {
+      const editable = canEdit();
+      const tbl = document.getElementById("matrixTable");
+      let html = "<thead><tr><th>Target Ibadah</th>";
+      for (let d = 1; d <= 30; d++) html += `<th>${d}</th>`;
+      html += "</tr></thead><tbody>";
+
+      TARGETS.forEach((t, idx) => {
+        html += `<tr><td>${t.name}</td>`;
+        for (let d = 1; d <= 30; d++) {
+          const on = getDayChecked(d).includes(idx);
+          html += `<td><span class="cell-dot ${on ? "on" : ""} ${!editable ? "locked-el" : ""}" onclick="toggleTarget(${d},${idx})"></span></td>`;
+        }
+        html += "</tr>";
+      });
+      html += "</tbody>";
+      tbl.innerHTML = html;
+    }
+
+    function renderStatsAndChart() {
+      const st = activeState();
+      const scores = [];
+      for (let d = 1; d <= 30; d++) {
+        scores.push(Math.round((getDayChecked(d).length / TARGETS.length) * 100));
+      }
+
+      const todayPct = scores[st.selectedDay - 1] || 0;
+      const weekSlice = scores.slice(0, 7);
+      const weekAvg = Math.round(weekSlice.reduce((a, b) => a + b, 0) / 7);
+      const monthAvg = Math.round(scores.reduce((a, b) => a + b, 0) / 30);
+
+      document.getElementById("statToday").textContent = todayPct + "%";
+      document.getElementById("statWeek").textContent = weekAvg + "%";
+      document.getElementById("statMonth").textContent = monthAvg + "%";
+
+      const svg = document.getElementById("areaChart");
+      const pts = scores.map((val, i) => {
+        const x = (i / 29) * 300;
+        const y = 92 - (val / 100) * 80;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      const linePath = "M " + pts.join(" L ");
+      const areaPath = `${linePath} L 300,95 L 0,95 Z`;
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#10b981" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#10b981" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <path d="${areaPath}" fill="url(#gArea)" />
+        <path d="${linePath}" fill="none" stroke="#10b981" stroke-width="2.2" />
+      `;
+
+      const alertBox = document.getElementById("aiAlert");
+      if (!isRamadhanStarted && !isPreviewMode) {
+        alertBox.innerHTML = `🔒 <b>Mode Pra-Ramadhan:</b> Klik tombol <b>"🧪 Coba Preview"</b> di bagian atas jika ingin mencoba simulasi pengisian tracker sebelum 1 Ramadhan tiba.`;
+      } else if (isPreviewMode) {
+        alertBox.innerHTML = `🧪 <b>Simulasi Preview (Hari ke-${st.selectedDay} • Skor ${todayPct}%):</b> Begini tampilan grafik & analisis saat Anda mengisi harian nanti. Data simulasi ini akan otomatis bersih saat 1 Ramadhan dimulai.`;
+      } else if (todayPct < 50) {
+        alertBox.innerHTML = `⚠️ <b>Peringatan Cerdas MyAI:</b> Skor Hari ke-${st.selectedDay} baru <b>${todayPct}%</b>. Pastikan 5 sholat wajib & puasa terpenuhi terlebih dahulu sebelum mengejar amalan sunnah.`;
+      } else if (todayPct < 85) {
+        alertBox.innerHTML = `💡 <b>Saran Cerdas MyAI:</b> Progres Hari ke-${st.selectedDay} sudah <b>${todayPct}%</b>. Tambahkan tilawah Al-Qur'an atau sedekah harian agar baterai iman tembus di atas 85%.`;
+      } else {
+        alertBox.innerHTML = `🌟 <b>Apresiasi MyAI:</b> Luar biasa! Konsistensi Hari ke-${st.selectedDay} mencapai <b>${todayPct}%</b>. Pertahankan ritme ini hingga akhir Ramadhan.`;
+      }
+    }
+
+    function sendToBot() {
+      if (!isRamadhanStarted) {
+        showToast("🔒 Pengiriman laporan evaluasi ke AI hanya aktif setelah 1 Ramadhan resmi dimulai.");
+        return;
+      }
+      const st = realState;
+      const d = st.selectedDay;
+      const checkedIdx = getDayChecked(d);
+      const checkedNames = checkedIdx.map(i => TARGETS[i].name);
+      const pct = Math.round((checkedIdx.length / TARGETS.length) * 100);
+
+      const payload = JSON.stringify({
+        action: "ramadhan_ai",
+        day: d,
+        pct: pct,
+        juz: st.juz,
+        checked: checkedNames
+      });
+
+      if (tg) {
+        tg.sendData(payload);
+      } else {
+        showToast("Buka Mini App ini melalui tombol di dalam Telegram MyAI_bot untuk mengirim laporan.");
+      }
+    }
+
+    function renderAll() {
+      renderDayStrip();
+      renderChecklist();
+      renderKhatam();
+      renderMatrix();
+      renderStatsAndChart();
+    }
+
+    updateCountdownAndClock();
+    setInterval(updateCountdownAndClock, 1000);
+    renderAll();
   </script>
 </body>
 </html>
